@@ -2,22 +2,39 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-    <key>CFBundleName</key><string>Capivara</string>
-    <key>CFBundleDisplayName</key><string>Capivara</string>
-    <key>CFBundleIdentifier</key><string>app.capivara.mac</string>
-    <key>CFBundleExecutable</key><string>Capivara</string>
-    <key>CFBundleIconFile</key><string>AppIcon</string>
-    <key>CFBundlePackageType</key><string>APPL</string>
-    <key>CFBundleShortVersionString</key><string>1.0</string>
-    <key>CFBundleVersion</key><string>1</string>
-    <key>CFBundleDevelopmentRegion</key><string>pt-BR</string>
-    <key>LSMinimumSystemVersion</key><string>14.0</string>
-    <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
-    <key>NSHighResolutionCapable</key><true/>
-    <key>NSHumanReadableCopyright</key><string>Criado pela Avni.</string>
-    <key>NSAppleEventsUsageDescription</key><string>O Capivara usa o Finder para esvaziar a Lixeira quando você pede.</string>
-    <key>NSDesktopFolderUsageDescription</key><string>Para procurar arquivos duplicados na Mesa.</string>
-    <key>NSDocumentsFolderUsageDescription</key><string>Para procurar arquivos duplicados em Documentos.</string>
-    <key>NSDownloadsFolderUsageDescription</key><string>Para encontrar instaladores esquecidos e duplicados em Downloads.</string>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>pt-BR</string>
+	<key>CFBundleDisplayName</key>
+	<string>Capivara</string>
+	<key>CFBundleExecutable</key>
+	<string>Capivara</string>
+	<key>CFBundleIconFile</key>
+	<string>AppIcon</string>
+	<key>CFBundleIdentifier</key>
+	<string>app.capivara.mac</string>
+	<key>CFBundleName</key>
+	<string>Capivara</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>CFBundleVersion</key>
+	<string>2</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.utilities</string>
+	<key>LSMinimumSystemVersion</key>
+	<string>14.0</string>
+	<key>NSAppleEventsUsageDescription</key>
+	<string>O Capivara usa o Finder para esvaziar a Lixeira quando você pede.</string>
+	<key>NSDesktopFolderUsageDescription</key>
+	<string>Para procurar arquivos duplicados na Mesa.</string>
+	<key>NSDocumentsFolderUsageDescription</key>
+	<string>Para procurar arquivos duplicados em Documentos.</string>
+	<key>NSDownloadsFolderUsageDescription</key>
+	<string>Para encontrar instaladores esquecidos e duplicados em Downloads.</string>
+	<key>NSHighResolutionCapable</key>
+	<true/>
+	<key>NSHumanReadableCopyright</key>
+	<string>Criado pela Avni.</string>
 </dict>
 </plist>
