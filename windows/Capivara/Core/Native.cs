@@ -273,6 +273,21 @@ internal static class Native
     [DllImport("kernel32.dll", SetLastError = true)]
     static extern bool GetFileInformationByHandle(SafeFileHandle h, out BY_HANDLE_FILE_INFORMATION info);
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern uint GetLongPathName(string shortPath, System.Text.StringBuilder longPath, uint size);
+
+    /// Converte nomes curtos do DOS (C:\Users\FULANO~1) para o nome completo.
+    public static string LongPath(string path)
+    {
+        try
+        {
+            var sb = new System.Text.StringBuilder(1024);
+            var n = GetLongPathName(path, sb, (uint)sb.Capacity);
+            return n > 0 && n < sb.Capacity ? sb.ToString() : path;
+        }
+        catch { return path; }
+    }
+
     /// (id único do arquivo no volume, número de links físicos)
     public static (string id, uint links)? FileIdentity(SafeFileHandle h)
     {

@@ -22,7 +22,7 @@ public static class DuplicateScanner
         };
         var appData = Path.Combine(FS.Home, "AppData");
 
-        foreach (var folder in folders.Where(Directory.Exists))
+        foreach (var folder in folders.Where(Directory.Exists).Select(f => Native.LongPath(Path.GetFullPath(f))).Distinct(StringComparer.OrdinalIgnoreCase))
         {
             r.Report("Indexando " + folder + "…", true);
             // AppData só é ignorada quando a pasta escolhida está acima dela.
