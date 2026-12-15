@@ -47,7 +47,7 @@ public partial class MainWindow : Window
         AvniLogo.Source = new BitmapImage(new Uri($"pack://application:,,,/Assets/{name}"));
     }
 
-    static TextBlock Icon(string glyph) => new() { Text = glyph, Style = (Style)Application.Current.FindResource("Icon"), Width = 24, FontSize = 16 };
+    static TextBlock GlyphBlock(string glyph) => new() { Text = glyph, Style = (Style)Application.Current.FindResource("Icon"), Width = 24, FontSize = 16 };
 
     static ListBoxItem Header(string text) => new()
     {
@@ -59,7 +59,7 @@ public partial class MainWindow : Window
     {
         overviewItem = new ListBoxItem { Tag = "overview", Padding = new Thickness(8, 8, 8, 8) };
         var ov = new StackPanel { Orientation = Orientation.Horizontal };
-        ov.Children.Add(Icon(""));
+        ov.Children.Add(GlyphBlock(""));
         ov.Children.Add(new TextBlock { Text = "Visão geral", Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center });
         overviewItem.Content = ov;
         Nav.Items.Add(overviewItem);
@@ -77,7 +77,7 @@ public partial class MainWindow : Window
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-        g.Children.Add(Icon(k.Glyph()));
+        g.Children.Add(GlyphBlock(k.Glyph()));
         var title = new TextBlock { Text = k.Title(), Margin = new Thickness(6, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center, TextTrimming = TextTrimming.CharacterEllipsis };
         Grid.SetColumn(title, 1);
         g.Children.Add(title);

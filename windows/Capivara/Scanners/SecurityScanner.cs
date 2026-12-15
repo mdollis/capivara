@@ -617,7 +617,7 @@ public static class SecurityScanner
             IEnumerable<string> files;
             try
             {
-                files = Directory.EnumerateFiles(dir, "*", new EnumerationOptions
+                files = Directory.EnumerateFiles(dir, "*", new System.IO.EnumerationOptions
                 {
                     RecurseSubdirectories = depth > 0, MaxRecursionDepth = depth, IgnoreInaccessible = true, AttributesToSkip = 0,
                 }).Take(5000).ToList();
