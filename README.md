@@ -6,9 +6,19 @@ arquivos duplicados e sinais de malware, espionagem ou consumo indevido de recur
 - **macOS**: SwiftUI, macOS 14+ (Apple Silicon e Intel).
 - **Windows**: WPF/.NET 10, Windows 10 e 11 (64 bits; também roda em PCs ARM pela emulação do Windows).
 
+## Baixar
+
+| | |
+|---|---|
+| **Windows 10/11** | [⬇️ Baixar Capivara-Setup.exe](https://github.com/mdollis/capivara/releases/latest/download/Capivara-Setup.exe) — abra o arquivo baixado e clique em Avançar até o fim |
+| **Mac** | [⬇️ Baixar Capivara.zip](https://github.com/mdollis/capivara/releases/latest/download/Capivara.zip) — veja os passos em “Instalar no Mac” |
+
+> No Windows, se aparecer “O Windows protegeu o computador”, clique em **Mais informações** e depois em **Executar assim mesmo**.
+> Isso acontece com programas sem certificado pago de assinatura e é esperado.
+
 ## Instalar no Windows
 
-**Pelo PowerShell (recomendado)**: baixa a última versão, instala para o seu usuário e abre:
+**Pelo PowerShell** (alternativa ao link acima): baixa a última versão, instala para o seu usuário e abre:
 
 ```powershell
 irm https://raw.githubusercontent.com/mdollis/capivara/main/windows/install.ps1 | iex
