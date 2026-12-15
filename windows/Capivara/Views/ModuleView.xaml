@@ -1,0 +1,174 @@
+<UserControl x:Class="Capivara.ModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:Capivara">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Cabeçalho -->
+        <Grid Margin="20,18,20,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="30" Width="44" VerticalAlignment="Top" Margin="0,2,10,0"
+                       Foreground="{DynamicResource AccentTextFillColorPrimaryBrush}" />
+            <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                <TextBlock Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource Secondary}" Text="{Binding Summary}" FontSize="13" MaxHeight="40" TextTrimming="CharacterEllipsis" />
+                <TextBlock Style="{StaticResource Tertiary}" Text="{Binding LastScanText}" Margin="0,2,0,0" />
+            </StackPanel>
+            <Grid Grid.Column="2" Width="160" VerticalAlignment="Top" Margin="0,0,10,0">
+                <TextBox x:Name="Filter" Text="{Binding Search, UpdateSourceTrigger=PropertyChanged}" VerticalContentAlignment="Center" />
+                <TextBlock Text="Filtrar" IsHitTestVisible="False" Margin="12,0,0,0" VerticalAlignment="Center" Style="{StaticResource Tertiary}" FontSize="13"
+                           Visibility="{Binding Search, Converter={StaticResource EmptyVis}}" />
+            </Grid>
+            <CheckBox Grid.Column="3" Content="Só alertas" IsChecked="{Binding OnlyAlerts}" VerticalAlignment="Top" Margin="0,6,10,0" MinWidth="0"
+                      Visibility="{Binding IsSecurity, Converter={StaticResource Vis}}" />
+            <Button Grid.Column="4" Style="{DynamicResource AccentButtonStyle}" Click="Scan_Click" VerticalAlignment="Top" Padding="14,6"
+                    IsEnabled="{Binding IsScanning, Converter={StaticResource Not}}">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource Icon}" Text="&#xE721;" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding ScanLabel}" />
+                </StackPanel>
+            </Button>
+        </Grid>
+
+        <!-- Opções -->
+        <StackPanel Grid.Row="1" Margin="20,0,20,12">
+            <StackPanel Visibility="{Binding IsDuplicates, Converter={StaticResource Vis}}">
+                <DockPanel>
+                    <TextBlock Text="Pastas:" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <Button DockPanel.Dock="Right" Click="AddFolder_Click" Margin="8,0,0,0">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource Icon}" Text="&#xE710;" Margin="0,0,6,0" />
+                            <TextBlock Text="Adicionar pasta" />
+                        </StackPanel>
+                    </Button>
+                    <WrapPanel x:Name="FolderChips" VerticalAlignment="Center" />
+                </DockPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="Tamanho mínimo:" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <ComboBox x:Name="MinSize" Width="120" SelectionChanged="MinSize_Changed" />
+                </StackPanel>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Visibility="{Binding IsUnused, Converter={StaticResource Vis}}">
+                <TextBlock Text="Sem uso há mais de" VerticalAlignment="Center" Margin="0,0,8,0" />
+                <ComboBox x:Name="Days" Width="120" SelectionChanged="Days_Changed" />
+            </StackPanel>
+        </StackPanel>
+
+        <Separator Grid.Row="2" Margin="0" />
+
+        <!-- Conteúdo -->
+        <Grid Grid.Row="3">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ShowProgress, Converter={StaticResource Vis}}">
+                <ProgressBar IsIndeterminate="True" Width="220" />
+                <TextBlock Style="{StaticResource Secondary}" Text="{Binding Status}" Margin="0,12,0,0" MaxWidth="520" TextAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" />
+            </StackPanel>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ShowNeverScanned, Converter={StaticResource Vis}}">
+                <TextBlock Style="{StaticResource Icon}" Text="{Binding Glyph}" FontSize="44" HorizontalAlignment="Center" Foreground="{DynamicResource TextFillColorTertiaryBrush}" />
+                <TextBlock Text="Clique em Puxar a capivara" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                <TextBlock Style="{StaticResource Secondary}" Text="Só olhamos: nada é alterado enquanto a capivara é puxada." HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="{Binding ShowClean, Converter={StaticResource Vis}}">
+                <TextBlock Style="{StaticResource Icon}" Text="&#xE73E;" FontSize="44" HorizontalAlignment="Center" Foreground="#2EB85C" />
+                <TextBlock Text="Tudo limpo" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,12,0,4" />
+                <TextBlock Style="{StaticResource Secondary}" Text="Nada encontrado nesta categoria." HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <ListBox x:Name="List" ItemsSource="{Binding Rows}" BorderThickness="0" Background="Transparent" Padding="12,4,12,8"
+                     ItemContainerStyle="{StaticResource RowContainer}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                     Visibility="{Binding ShowList, Converter={StaticResource Vis}}">
+                <ListBox.Resources>
+                    <DataTemplate DataType="{x:Type local:GroupRow}">
+                        <Grid Margin="8,14,8,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="30" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox IsChecked="{Binding IsChecked, Mode=OneWay}" MinWidth="0" VerticalAlignment="Center"
+                                      PreviewMouseLeftButtonDown="GroupCheck_Down" PreviewKeyDown="GroupCheck_Key"
+                                      Visibility="{Binding ShowCheck, Converter={StaticResource Vis}}" />
+                            <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="Bold" FontSize="14" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="2" Text="{Binding CountText}" Style="{StaticResource Secondary}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="4" Text="{Binding SizeText}" Style="{StaticResource Secondary}" VerticalAlignment="Center" />
+                        </Grid>
+                    </DataTemplate>
+
+                    <DataTemplate DataType="{x:Type local:Finding}">
+                        <Grid Margin="8,6,8,6" Background="Transparent">
+                            <Grid.ContextMenu>
+                                <ContextMenu>
+                                    <MenuItem Header="Mostrar no Explorador de Arquivos" Click="Reveal_Click" IsEnabled="{Binding CanReveal}" />
+                                    <MenuItem Header="Copiar caminho" Click="CopyPath_Click" IsEnabled="{Binding HasPath}" />
+                                    <MenuItem Header="Pesquisar na web" Click="Search_Click" />
+                                </ContextMenu>
+                            </Grid.ContextMenu>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="30" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay}" MinWidth="0" VerticalAlignment="Top" Margin="0,1,0,0"
+                                      Visibility="{Binding IsSelectable, Converter={StaticResource Vis}}" />
+                            <TextBlock Grid.Column="1" Style="{StaticResource Icon}" Text="{Binding SeverityGlyph}" Foreground="{Binding SeverityBrush}"
+                                       ToolTip="{Binding SeverityTip}" FontSize="15" VerticalAlignment="Top" Margin="0,3,8,0"
+                                       Visibility="{Binding ShowSeverity, Converter={StaticResource Vis}}" />
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Secondary}" FontSize="12" MaxHeight="68" TextTrimming="CharacterEllipsis"
+                                           Visibility="{Binding HasDetail, Converter={StaticResource Vis}}" />
+                                <TextBlock Text="{Binding Path}" Style="{StaticResource Tertiary}" TextTrimming="CharacterEllipsis" ToolTip="{Binding Path}"
+                                           Visibility="{Binding HasPath, Converter={StaticResource Vis}}" />
+                            </StackPanel>
+                            <TextBlock Grid.Column="3" Text="{Binding SizeText}" Style="{StaticResource Secondary}" TextWrapping="NoWrap" VerticalAlignment="Top" Margin="10,0,4,0" />
+                            <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Top">
+                                <Button Content="Abrir configurações" Click="OpenUrl_Click" Padding="8,3" FontSize="12" Margin="6,0,0,0"
+                                        Visibility="{Binding IsOpenUrl, Converter={StaticResource Vis}}" />
+                                <Button Style="{StaticResource PlainButton}" Click="Reveal_Click" ToolTip="Mostrar no Explorador de Arquivos" Margin="4,0,0,0"
+                                        Visibility="{Binding CanReveal, Converter={StaticResource Vis}}">
+                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE838;" FontSize="14" />
+                                </Button>
+                            </StackPanel>
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.Resources>
+            </ListBox>
+        </Grid>
+
+        <Separator Grid.Row="4" Margin="0" />
+
+        <!-- Rodapé -->
+        <Grid Grid.Row="5" Margin="20,10,20,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="{Binding SelectionText}" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Limpar seleção" Click="ClearSelection_Click" Margin="0,0,8,0" IsEnabled="{Binding HasSelection}" />
+            <Button x:Name="ActButton" Grid.Column="2" Content="{Binding ActionLabel}" Click="Act_Click" Padding="14,6"
+                    Style="{DynamicResource AccentButtonStyle}" IsEnabled="{Binding CanAct}" />
+        </Grid>
+    </Grid>
+</UserControl>

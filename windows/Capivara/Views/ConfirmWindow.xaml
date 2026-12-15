@@ -1,0 +1,49 @@
+<Window x:Class="Capivara.ConfirmWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Confirmar" Width="640" Height="480" MinWidth="480" MinHeight="360"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" ResizeMode="CanResize">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="Heading" FontSize="18" FontWeight="SemiBold" />
+        <TextBlock x:Name="Explanation" Grid.Row="1" Style="{StaticResource Secondary}" Margin="0,6,0,12" />
+        <Border Grid.Row="2" BorderThickness="1" CornerRadius="6" BorderBrush="{DynamicResource CardStrokeColorDefaultBrush}">
+            <ListBox x:Name="Items" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource RowContainer}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled" Padding="6">
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <StackPanel Margin="6,5">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding SizeText}" Style="{StaticResource Secondary}" Margin="8,0,0,0" />
+                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                            </DockPanel>
+                            <ItemsControl ItemsSource="{Binding Lines}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Text="{Binding}" Style="{StaticResource Secondary}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip="{Binding}" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+        <Grid Grid.Row="3" Margin="0,14,0,0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="Total" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Content="Cancelar" IsCancel="True" Margin="0,0,8,0" MinWidth="96" />
+            <Button Grid.Column="2" x:Name="ConfirmButton" Content="Confirmar" IsDefault="True" Click="Confirm_Click" MinWidth="96"
+                    Style="{DynamicResource AccentButtonStyle}" Background="{StaticResource DangerBrush}" />
+        </Grid>
+    </Grid>
+</Window>

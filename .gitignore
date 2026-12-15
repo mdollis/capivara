@@ -3,3 +3,7 @@ build/
 *.app
 .DS_Store
 .swiftpm/
+bin/
+obj/
+out/
+test-results/

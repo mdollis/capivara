@@ -1,0 +1,79 @@
+name: Windows
+
+on:
+  push:
+    branches: [main, windows]
+    paths: ['windows/**', '.github/workflows/windows.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Versão
+        shell: pwsh
+        run: |
+          $v = '0.0.0'
+          if ('${{ github.event_name }}' -eq 'release') { $v = '${{ github.event.release.tag_name }}'.TrimStart('v') }
+          "VERSION=$v" >> $env:GITHUB_ENV
+
+      - name: Compilar
+        shell: pwsh
+        run: >
+          dotnet publish windows/Capivara/Capivara.csproj -c Release -r win-x64 --self-contained
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -p:DebugType=none -p:Version=$env:VERSION -o out
+
+      - name: Testar
+        shell: pwsh
+        run: windows/tests/smoke.ps1 -Exe out/Capivara.exe -OutDir test-results
+
+      - name: Resultados dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: test-results
+
+      - name: Instalador
+        shell: pwsh
+        run: |
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc /DAppVersion=$env:VERSION "/DSourceExe=$pwd\out\Capivara.exe" "/O$pwd\out" windows\installer\Capivara.iss
+          if ($LASTEXITCODE -ne 0) { throw 'Falha ao gerar o instalador' }
+          Compress-Archive -Path out\Capivara.exe -DestinationPath out\Capivara-Windows-x64.zip -Force
+
+      - name: Testar o instalador
+        shell: pwsh
+        run: |
+          Start-Process out\Capivara-Setup.exe -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/CURRENTUSER' -Wait
+          $exe = Join-Path $env:LOCALAPPDATA 'Programs\Capivara\Capivara.exe'
+          if (-not (Test-Path $exe)) { throw 'Instalador não colocou o Capivara no lugar esperado' }
+          Write-Host "Instalado em $exe"
+
+      - name: Pacotes
+        uses: actions/upload-artifact@v4
+        with:
+          name: capivara-windows
+          path: |
+            out/Capivara-Setup.exe
+            out/Capivara-Windows-x64.zip
+
+      - name: Anexar à release
+        if: github.event_name == 'release'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" out/Capivara-Setup.exe out/Capivara-Windows-x64.zip --clobber --repo "${{ github.repository }}"

@@ -1,0 +1,29 @@
+<Window x:Class="Capivara.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Capivara"
+        Title="Capivara" Width="1180" Height="760" MinWidth="1000" MinHeight="660"
+        WindowStartupLocation="CenterScreen"
+        Icon="pack://application:,,,/Assets/capivara.ico">
+    <Grid x:Name="Root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" BorderThickness="0,0,1,0" BorderBrush="{DynamicResource DividerStrokeColorDefaultBrush}"
+                Background="{DynamicResource LayerFillColorAltBrush}">
+            <DockPanel>
+                <Button DockPanel.Dock="Bottom" Style="{StaticResource PlainButton}" Click="About_Click" ToolTip="Sobre o Capivara"
+                        Padding="16,12" Margin="8" HorizontalContentAlignment="Center">
+                    <Image x:Name="AvniLogo" Height="20" RenderOptions.BitmapScalingMode="HighQuality" />
+                </Button>
+                <ListBox x:Name="Nav" BorderThickness="0" Background="Transparent" Padding="8,12,8,8"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                         SelectionChanged="Nav_SelectionChanged" />
+            </DockPanel>
+        </Border>
+
+        <ContentControl x:Name="Host" Grid.Column="1" Focusable="False" />
+    </Grid>
+</Window>
