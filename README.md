@@ -1,9 +1,30 @@
-# Capivara — limpeza e segurança para macOS
+# Capivara — limpeza e segurança para macOS e Windows
 
-App nativo (SwiftUI, macOS 14+) que procura lixo, resíduos de instalação, apps sem uso,
+App nativo que procura lixo, resíduos de instalação, programas sem uso,
 arquivos duplicados e sinais de malware, espionagem ou consumo indevido de recursos.
 
-## Instalar
+- **macOS**: SwiftUI, macOS 14+ (Apple Silicon e Intel).
+- **Windows**: WPF/.NET 10, Windows 10 e 11 (64 bits; também roda em PCs ARM pela emulação do Windows).
+
+## Instalar no Windows
+
+**Pelo PowerShell (recomendado)**: baixa a última versão, instala para o seu usuário e abre:
+
+```powershell
+irm https://raw.githubusercontent.com/mdollis/capivara/main/windows/install.ps1 | iex
+```
+
+O mesmo comando atualiza para a versão mais nova.
+
+**Manualmente**: baixe `Capivara-Setup.exe` na página de [Releases](https://github.com/mdollis/capivara/releases/latest)
+e execute. Como o instalador não tem assinatura digital paga, o Windows pode mostrar
+“O Windows protegeu o computador”: clique em **Mais informações › Executar assim mesmo**.
+Não precisa de senha de administrador. Também há o `Capivara-Windows-x64.zip`, com o programa
+sem instalador.
+
+Para a análise completa, use **Reabrir como administrador** na visão geral do app.
+
+## Instalar no Mac
 
 Requer macOS 14 (Sonoma) ou mais novo. Funciona em Macs Apple Silicon e Intel.
 
@@ -28,16 +49,37 @@ para a análise completa.
 
 ## Compilar a partir do código
 
-Precisa das Command Line Tools da Apple (`xcode-select --install`).
+**Windows** (precisa do [.NET 10 SDK](https://dotnet.microsoft.com/download)):
+
+```powershell
+dotnet publish windows/Capivara/Capivara.csproj -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o out
+out\Capivara.exe
+```
+
+Cada push em `windows/` compila e testa no Windows pelo GitHub Actions (análises, ações reais e
+imagens das telas, em *Artifacts*). Quando sai uma release, o instalador do Windows é anexado a ela.
+
+**Mac** (precisa das Command Line Tools da Apple, `xcode-select --install`):
 
 ```bash
 ./build.sh            # gera build/Capivara.app (universal)
 open build/Capivara.app
 ```
 
-Para publicar uma nova versão no GitHub: `./release.sh 1.1`.
+Para publicar uma nova versão (Mac e Windows) no GitHub: `./release.sh 1.1`.
 
-## Módulos
+## Módulos no Windows
+
+| Módulo | O que procura |
+|---|---|
+| Lixo do sistema | Temporários do usuário e do Windows, caches de navegadores (Chrome, Edge, Brave, Firefox…) e de apps, caches de shaders, relatórios de falhas e despejos de memória, atualizações já baixadas, caches de desenvolvimento (npm, pip, NuGet, Gradle, Cargo, Go), instaladores esquecidos em Downloads, Lixeira |
+| Resíduos de instalação | Pastas em AppData e ProgramData de programas desinstalados, dados de apps da Microsoft Store removidos, atalhos quebrados, itens de inicialização apontando para programas que não existem, entradas de desinstalação órfãs |
+| Programas sem uso | Programas não abertos há N dias (histórico do próprio Windows: UserAssist, BAM e Prefetch), removidos pelo desinstalador do próprio programa |
+| Arquivos duplicados | Conteúdo idêntico por SHA-256; ignora links físicos e arquivos que só estão no OneDrive |
+| Segurança e privacidade | Microsoft Defender (tempo real, definições, exclusões, ameaças detectadas), firewall, UAC, SmartScreen, Secure Boot, BitLocker, Área de Trabalho Remota; itens de inicialização (registro, pasta Inicializar, tarefas agendadas, serviços) com assinatura, comandos que baixam/escondem código e disfarce de nomes do Windows; apps que usaram câmera, microfone e localização; extensões de navegador; proxy, DNS e arquivo hosts; certificados raiz e MDM; executáveis soltos em pastas suspeitas; programas com assinatura inválida; nomes de adware, stalkerware e acesso remoto |
+| Processos e rede | Maior uso de CPU/memória, conexões ativas por processo, executáveis sem assinatura, apagados do disco, rodando de pastas temporárias, disfarçados de componentes do Windows, mineradores |
+
+## Módulos no Mac
 
 | Módulo | O que procura |
 |---|---|
@@ -51,12 +93,13 @@ Para publicar uma nova versão no GitHub: `./release.sh 1.1`.
 ## Segurança do próprio app
 
 - A análise não altera nada.
-- Remoções vão para a **Lixeira** (reversível); só “Esvaziar a Lixeira” é definitivo.
+- Remoções vão para a **Lixeira** (reversível); só “Esvaziar a Lixeira” é definitivo. No Windows, pastas de cache e temporários têm o conteúdo apagado (os programas recriam), e o que estiver em uso fica.
 - Toda ação mostra a lista exata de itens e caminhos antes de confirmar e, ao final, o que deu certo e o que falhou (com opção de tentar de novo como administrador).
-- Caminhos do sistema (`/System`, `/usr`, a própria pasta `Library` etc.) são bloqueados.
-- Itens do sistema pedem senha de administrador pela janela do próprio macOS.
+- Caminhos do sistema são bloqueados (no Mac, `/System`, `/usr`, a própria pasta `Library` etc.; no Windows, `C:\Windows`, `Arquivos de Programas`, as pastas do usuário etc.).
+- Itens do sistema pedem permissão de administrador pela janela do próprio sistema.
+- No Windows, antes de remover algo do registro, o Capivara salva um `.reg` em `%LOCALAPPDATA%\Capivara\Backups` (dá para restaurar com duplo clique).
 
-Para uma análise completa, conceda **Acesso Total ao Disco** ao Capivara
+No Mac, para uma análise completa, conceda **Acesso Total ao Disco** ao Capivara
 (Ajustes do Sistema › Privacidade e Segurança). Como o app é assinado ad-hoc,
 cada nova versão instalada pode exigir conceder de novo.
 
@@ -66,10 +109,15 @@ cada nova versão instalada pode exigir conceder de novo.
 /Applications/Capivara.app/Contents/MacOS/Capivara --scan security   # junk|leftovers|unusedApps|duplicates|security|processes
 ```
 
+```powershell
+& "$env:LOCALAPPDATA\Programs\Capivara\Capivara.exe" --scan security --out resultado.txt
+```
+
 ## Limitações
 
-A detecção de malware é heurística e complementa (não substitui) o XProtect.
-As conexões de rede só aparecem para processos do seu usuário.
+A detecção de malware é heurística e complementa (não substitui) o XProtect, no Mac, e o Microsoft Defender, no Windows.
+No Mac, as conexões de rede só aparecem para processos do seu usuário. No Windows, sem permissão de administrador
+alguns detalhes de serviços do sistema ficam ocultos.
 
 ## Créditos
 
