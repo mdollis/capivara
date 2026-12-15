@@ -25,6 +25,8 @@ public static class DuplicateScanner
         foreach (var folder in folders.Where(Directory.Exists))
         {
             r.Report("Indexando " + folder + "…", true);
+            // AppData só é ignorada quando a pasta escolhida está acima dela.
+            bool skipAppData = !FS.IsUnder(folder, appData) && !FS.SamePath(folder, appData);
             IEnumerable<FileInfo> files;
             try { files = new DirectoryInfo(folder).EnumerateFiles("*", opts); }
             catch { continue; }
@@ -34,7 +36,7 @@ public static class DuplicateScanner
                 {
                     if (f.Length < minSize) continue;
                     if ((f.Attributes & CloudOnly) != 0) continue; // só na nuvem (OneDrive): ler forçaria o download
-                    if (FS.IsUnder(f.FullName, appData) || f.FullName.Contains(@"\node_modules\", StringComparison.OrdinalIgnoreCase)) continue;
+                    if ((skipAppData && FS.IsUnder(f.FullName, appData)) || f.FullName.Contains(@"\node_modules\", StringComparison.OrdinalIgnoreCase)) continue;
                     if (!bySize.TryGetValue(f.Length, out var set)) bySize[f.Length] = set = new(StringComparer.OrdinalIgnoreCase);
                     set.Add(f.FullName);
                     if (++count % 300 == 0) r.Report($"Indexados {count} arquivos…");

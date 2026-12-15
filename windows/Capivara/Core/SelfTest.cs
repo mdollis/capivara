@@ -83,7 +83,7 @@ public static class SelfTest
         Try("Inicialização: valor Run quebrado", () =>
         {
             const string key = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-            using (var k = Reg.Open(key, true)!) k.SetValue("CapivaraSelfTest", @"""C:\Nao\Existe\fantasma.exe"" --oculto");
+            using (var k = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run")) k.SetValue("CapivaraSelfTest", @"""C:\Nao\Existe\fantasma.exe"" --oculto");
             var item = Startup.All().FirstOrDefault(s => s.RegValue == "CapivaraSelfTest");
             Check("Inicialização: encontra o valor Run", item != null && item.Exe != null && Heuristics.IsMissing(item.Exe), item?.Exe ?? "não achou");
             var before = Directory.Exists(FS.BackupDir) ? Directory.GetFiles(FS.BackupDir).Length : 0;
