@@ -152,7 +152,7 @@ public sealed class ScanModel : Observable
                 return "⚠ " + string.Join(" • ", parts);
             }
             var n = Findings.Count(f => f.IsSelectable);
-            return n == 0 ? "Nada encontrado" : $"{n} itens • {FS.Fmt(TotalSize)} recuperáveis";
+            return n == 0 ? "Nada encontrado" : TotalSize > 0 ? $"{n} {(n == 1 ? "item" : "itens")} • {FS.Fmt(TotalSize)} recuperáveis" : $"{n} {(n == 1 ? "item encontrado" : "itens encontrados")}";
         }
     }
 

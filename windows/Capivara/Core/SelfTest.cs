@@ -75,8 +75,10 @@ public static class SelfTest
             Capivara.Run.Exe("cmd.exe", $"/c mklink /H \"{Path.Combine(d, "link.bin")}\" \"{Path.Combine(d, "original.bin")}\"");
             var res = DuplicateScanner.Scan(new List<string> { d }, 1_000_000, Reporter.Silent);
             var groups = res.GroupBy(f => f.Group).ToList();
-            Check("Duplicados: um grupo com 2 cópias (link físico não conta)", groups.Count == 1 && groups[0].Count() == 2,
-                  string.Join(", ", res.Select(f => f.Title)));
+            var diag = string.Join("; ", new DirectoryInfo(d).GetFiles().Select(f => $"{f.Name} {f.Length} {f.Attributes}"))
+                       + $" | pasta {d} | achados: " + string.Join(", ", res.Select(f => f.Title))
+                       + $" | hash: {DuplicateScanner.Hash(Path.Combine(d, "original.bin"), 65_536)?[..8]}";
+            Check("Duplicados: um grupo com 2 cópias (link físico não conta)", groups.Count == 1 && groups[0].Count() == 2, diag);
             Check("Duplicados: só a cópia vem marcada", res.Count(f => f.Preselected) == 1);
         });
 
