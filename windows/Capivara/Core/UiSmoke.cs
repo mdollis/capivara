@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Windows.Controls;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -67,18 +69,47 @@ public static class UiSmoke
         await Shot(about, dir, $"{n++:00}-sobre");
         about.Close();
 
-        // Tema escuro
+        // Tema escuro: além das imagens, nenhum texto pode ficar escuro (ilegível sobre o fundo escuro).
         Application.Current.ThemeMode = ThemeMode.Dark;
         w.UpdateLogo();
+        var problems = new List<string>();
         w.Navigate(null);
         await Shot(w, dir, $"{n++:00}-escuro-visao-geral");
-        w.Navigate(ModuleKind.Security);
-        await Shot(w, dir, $"{n++:00}-escuro-seguranca");
-        w.Navigate(ModuleKind.Junk);
-        await Shot(w, dir, $"{n++:00}-escuro-lixo");
+        problems.AddRange(DarkText(w, "visão geral"));
+        foreach (var k in Modules.All)
+        {
+            w.Navigate(k);
+            await Shot(w, dir, $"{n++:00}-escuro-{k.Key()}");
+            problems.AddRange(DarkText(w, k.Key()));
+        }
+        var about2 = new AboutWindow { Owner = w };
+        about2.Show();
+        await Shot(about2, dir, $"{n++:00}-escuro-sobre");
+        problems.AddRange(DarkText(about2, "sobre"));
+        about2.Close();
 
+        File.WriteAllLines(Path.Combine(dir, "contraste.txt"), problems.Count == 0 ? new[] { "OK" } : problems.Distinct());
         w.Close();
-        return 0;
+        return problems.Count == 0 ? 0 : 1;
+    }
+
+    /// Textos visíveis com cor escura demais para o tema escuro.
+    static IEnumerable<string> DarkText(DependencyObject root, string where)
+    {
+        var stack = new Stack<DependencyObject>();
+        stack.Push(root);
+        while (stack.Count > 0)
+        {
+            var o = stack.Pop();
+            if (o is TextBlock tb && tb.IsVisible && !string.IsNullOrWhiteSpace(tb.Text) && tb.Foreground is SolidColorBrush b)
+            {
+                var c = b.Color;
+                double lum = (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;
+                bool gray = Math.Max(c.R, Math.Max(c.G, c.B)) - Math.Min(c.R, Math.Min(c.G, c.B)) < 40;
+                if (c.A > 128 && gray && lum < 0.35) yield return $"{where}: \"{tb.Text}\" com cor {c}";
+            }
+            for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) stack.Push(VisualTreeHelper.GetChild(o, i));
+        }
     }
 
     static async Task Shot(Window w, string dir, string name)

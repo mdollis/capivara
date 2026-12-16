@@ -29,6 +29,7 @@ $shots = Join-Path $OutDir 'telas'
 $code = Invoke-Capivara @('--ui-smoke', "`"$shots`"")
 $count = (Get-ChildItem $shots -Filter *.png -ErrorAction SilentlyContinue).Count
 Write-Host "ui-smoke: código $code, $count imagens"
+Get-Content (Join-Path $shots 'contraste.txt') -Encoding UTF8 -ErrorAction SilentlyContinue | ForEach-Object { Write-Host "contraste: $_" }
 if ($code -ne 0 -or $count -lt 10) { $failed++ }
 
 if ($failed -gt 0) { Write-Error "$failed etapa(s) falharam" }

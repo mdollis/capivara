@@ -53,6 +53,7 @@
             <!-- Cartão clicável da visão geral -->
             <Style x:Key="CardButton" TargetType="Button">
                 <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="VerticalContentAlignment" Value="Stretch" />
                 <Setter Property="Template">
@@ -76,6 +77,7 @@
             <!-- Linhas da lista de resultados, sem destaque de seleção -->
             <Style x:Key="RowContainer" TargetType="ListBoxItem">
                 <Setter Property="Focusable" Value="False" />
+                <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}" />
                 <Setter Property="HorizontalContentAlignment" Value="Stretch" />
                 <Setter Property="Background" Value="Transparent" />
                 <Setter Property="Template">
