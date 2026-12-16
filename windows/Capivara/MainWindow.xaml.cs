@@ -83,9 +83,11 @@ public partial class MainWindow : Window
         g.Children.Add(title);
         var badge = new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0), DataContext = m };
         badge.SetBinding(TextBlock.TextProperty, new Binding(nameof(ScanModel.Badge)));
+        ListBoxItem? owner = null;
         void Paint()
         {
-            if (m.BadgeBrush is { } b) badge.Foreground = b;
+            if (owner?.IsSelected == true) badge.ClearValue(TextBlock.ForegroundProperty); // mesma cor do texto do item selecionado
+            else if (m.BadgeBrush is { } b) badge.Foreground = b;
             else badge.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
         }
         Paint();
@@ -93,6 +95,10 @@ public partial class MainWindow : Window
         Grid.SetColumn(badge, 2);
         g.Children.Add(badge);
         var item = new ListBoxItem { Content = g, Tag = k, Padding = new Thickness(8, 8, 8, 8), HorizontalContentAlignment = HorizontalAlignment.Stretch };
+        owner = item;
+        item.Selected += (_, _) => Paint();
+        item.Unselected += (_, _) => Paint();
+        Paint();
         items[k] = item;
         Nav.Items.Add(item);
     }

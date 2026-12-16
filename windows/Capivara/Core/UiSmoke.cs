@@ -101,7 +101,7 @@ public static class UiSmoke
         while (stack.Count > 0)
         {
             var o = stack.Pop();
-            if (o is TextBlock tb && tb.IsVisible && !string.IsNullOrWhiteSpace(tb.Text) && tb.Foreground is SolidColorBrush b && b.Color.A > 128)
+            if (o is TextBlock tb && tb.IsVisible && tb.IsEnabled && !string.IsNullOrWhiteSpace(tb.Text) && tb.Foreground is SolidColorBrush b && b.Color.A > 128)
             {
                 var bg = BackgroundOf(tb);
                 var ratio = Contrast(Blend(b.Color, bg), bg);
@@ -119,7 +119,6 @@ public static class UiSmoke
             {
                 Border bd => bd.Background,
                 Panel pn => pn.Background,
-                Control c => c.Background,
                 _ => null,
             };
             if (brush is SolidColorBrush s && s.Color.A > 200) return s.Color;
