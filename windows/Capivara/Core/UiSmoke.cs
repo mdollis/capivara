@@ -93,7 +93,7 @@ public static class UiSmoke
         return problems.Count == 0 ? 0 : 1;
     }
 
-    /// Textos visíveis com cor escura demais para o tema escuro.
+    /// Textos visíveis com pouco contraste em relação ao fundo de verdade (o primeiro fundo opaco acima deles).
     static IEnumerable<string> DarkText(DependencyObject root, string where)
     {
         var stack = new Stack<DependencyObject>();
@@ -101,15 +101,48 @@ public static class UiSmoke
         while (stack.Count > 0)
         {
             var o = stack.Pop();
-            if (o is TextBlock tb && tb.IsVisible && !string.IsNullOrWhiteSpace(tb.Text) && tb.Foreground is SolidColorBrush b)
+            if (o is TextBlock tb && tb.IsVisible && !string.IsNullOrWhiteSpace(tb.Text) && tb.Foreground is SolidColorBrush b && b.Color.A > 128)
             {
-                var c = b.Color;
-                double lum = (0.2126 * c.R + 0.7152 * c.G + 0.0722 * c.B) / 255.0;
-                bool gray = Math.Max(c.R, Math.Max(c.G, c.B)) - Math.Min(c.R, Math.Min(c.G, c.B)) < 40;
-                if (c.A > 128 && gray && lum < 0.35) yield return $"{where}: \"{tb.Text}\" com cor {c}";
+                var bg = BackgroundOf(tb);
+                var ratio = Contrast(Blend(b.Color, bg), bg);
+                if (ratio < 3) yield return $"{where}: \"{tb.Text}\" cor {b.Color} sobre {bg} (contraste {ratio:0.0})";
             }
             for (int i = 0; i < VisualTreeHelper.GetChildrenCount(o); i++) stack.Push(VisualTreeHelper.GetChild(o, i));
         }
+    }
+
+    static Color BackgroundOf(DependencyObject o)
+    {
+        for (var p = VisualTreeHelper.GetParent(o); p != null; p = VisualTreeHelper.GetParent(p))
+        {
+            var brush = p switch
+            {
+                Border bd => bd.Background,
+                Panel pn => pn.Background,
+                Control c => c.Background,
+                _ => null,
+            };
+            if (brush is SolidColorBrush s && s.Color.A > 200) return s.Color;
+        }
+        return MainWindow.IsDark() || Application.Current.ThemeMode == ThemeMode.Dark ? Color.FromRgb(0x20, 0x20, 0x20) : Colors.White;
+    }
+
+    static Color Blend(Color fg, Color bg)
+    {
+        double a = fg.A / 255.0;
+        return Color.FromRgb((byte)(fg.R * a + bg.R * (1 - a)), (byte)(fg.G * a + bg.G * (1 - a)), (byte)(fg.B * a + bg.B * (1 - a)));
+    }
+
+    static double Lum(Color c)
+    {
+        static double ch(byte v) { var x = v / 255.0; return x <= 0.03928 ? x / 12.92 : Math.Pow((x + 0.055) / 1.055, 2.4); }
+        return 0.2126 * ch(c.R) + 0.7152 * ch(c.G) + 0.0722 * ch(c.B);
+    }
+
+    static double Contrast(Color a, Color b)
+    {
+        double la = Lum(a), lb = Lum(b);
+        return (Math.Max(la, lb) + 0.05) / (Math.Min(la, lb) + 0.05);
     }
 
     static async Task Shot(Window w, string dir, string name)

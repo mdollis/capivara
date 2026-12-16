@@ -83,7 +83,13 @@ public partial class MainWindow : Window
         g.Children.Add(title);
         var badge = new TextBlock { FontSize = 11, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(6, 0, 0, 0), DataContext = m };
         badge.SetBinding(TextBlock.TextProperty, new Binding(nameof(ScanModel.Badge)));
-        badge.SetBinding(TextBlock.ForegroundProperty, new Binding(nameof(ScanModel.BadgeBrush)));
+        void Paint()
+        {
+            if (m.BadgeBrush is { } b) badge.Foreground = b;
+            else badge.SetResourceReference(TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+        }
+        Paint();
+        m.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(ScanModel.BadgeBrush)) Paint(); };
         Grid.SetColumn(badge, 2);
         g.Children.Add(badge);
         var item = new ListBoxItem { Content = g, Tag = k, Padding = new Thickness(8, 8, 8, 8), HorizontalContentAlignment = HorizontalAlignment.Stretch };

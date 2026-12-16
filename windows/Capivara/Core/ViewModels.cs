@@ -160,11 +160,11 @@ public sealed class ScanModel : Observable
     public string Badge =>
         IsScanning ? "•••" : LastScan == null ? ""
         : Kind.IsSecurity() ? (HighCount + MediumCount > 0 ? (HighCount + MediumCount).ToString() : "✓")
-        : Findings.Any(f => f.IsSelectable) ? FS.Fmt(TotalSize) : "✓";
+        : TotalSize > 0 ? FS.Fmt(TotalSize)
+        : Findings.Count > 0 ? Findings.Count.ToString() : "✓";
 
-    public System.Windows.Media.Brush BadgeBrush =>
-        CardResultBrush ?? (Application.Current?.TryFindResource("TextFillColorSecondaryBrush") as System.Windows.Media.Brush)
-        ?? System.Windows.Media.Brushes.Gray;
+    /// Cor de alerta do indicador; null = cor secundária do tema (acompanha claro/escuro).
+    public System.Windows.Media.Brush? BadgeBrush => CardResultBrush;
 
     public System.Windows.Media.Brush? CardResultBrush =>
         LastScan == null || IsScanning || !Kind.IsSecurity() ? null
